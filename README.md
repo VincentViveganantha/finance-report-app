@@ -1,159 +1,151 @@
 # Générateur automatisé de rapport financier
 
-Application Python permettant de générer automatiquement un rapport Excel d’analyse financière à partir d’un ticker Yahoo Finance.
+[![CI](https://github.com/VincentViveganantha/finance-report-app/actions/workflows/ci.yml/badge.svg)](https://github.com/VincentViveganantha/finance-report-app/actions/workflows/ci.yml)
 
-Le projet combine analyse financière, automatisation Python, génération de fichiers Excel et interface web avec Streamlit.
+Application Python qui analyse une société cotée à partir de son ticker Yahoo Finance :
+ratios financiers, reconstruction du FCFF, valorisation DCF avec sensibilité, contrôle
+qualité des données, et export d'un rapport Excel auditable (formules, dashboard,
+football field).
 
-## Objectif du projet
+- **Interface Streamlit** pour l'usage quotidien : analyse en un clic, hypothèses DCF
+  réglables en direct, aperçu complet dans l'application, comparaison de plusieurs sociétés.
+- **Ligne de commande** pour générer des rapports en série.
+- **Moteur testé** : 125 tests, dont la vérification que les formules du classeur Excel
+  recalculées donnent exactement les valeurs calculées en Python.
 
-L’objectif est d’automatiser une partie du processus d’analyse financière en générant un rapport structuré à partir de données financières publiques.
-
-L’utilisateur peut sélectionner ou saisir un ticker Yahoo Finance, lancer la génération du rapport, puis télécharger le fichier Excel généré.
-
-## Fonctionnalités principales
-
-- Récupération des états financiers via `yfinance`
-- Génération d’un fichier Excel multi-onglets
-- Calcul de ratios financiers
-- Analyse de rentabilité
-- Analyse du patrimoine
-- Analyse de la structure financière
-- Ratios de rotation
-- Ratios d’équilibre financier
-- Reconstruction du FCFF analytique
-- Valorisation DCF
-- Sensibilité DCF WACC / croissance perpétuelle
-- Synthèse DCF
-- Dashboard Excel
-- Football Field Plot
-- Contrôle qualité des données
-- Interface web avec Streamlit
-- Téléchargement du rapport Excel généré
-
-## Méthodologie financière
-
-Le projet intègre notamment :
-
-- ROE et ROA calculés avec moyennes bilancielles
-- Rotation des stocks avec stock moyen
-- Délai des stocks en jours
-- Rotation des créances avec créances moyennes
-- Délai de recouvrement en jours
-- Ratios d’équilibre financier avec libellés alternatifs
-- Structure financière avec dette long terme, dette totale, EBITDA proxy et couverture des intérêts
-- FCFF analytique calculé selon la formule :
-
-```text
-FCFF = EBIT × (1 - taux d'impôt) + D&A - Capex - variation du BFR
-```
-
-Le modèle intègre également :
-
-- un fallback sur le Free Cash Flow yfinance si le FCFF analytique est insuffisant ;
-- un contrôle de la volatilité du FCFF ;
-- un contrôle de cohérence WACC > croissance perpétuelle ;
-- un score de fiabilité DCF.
-
-## Interface Streamlit
-
-L’application Streamlit permet :
-
-- de choisir un ticker par secteur ;
-- de saisir manuellement un ticker Yahoo Finance ;
-- de générer le rapport depuis une interface web ;
-- de télécharger automatiquement le fichier Excel produit.
-
-## Structure du projet
-
-```text
-finance-report-app/
-│
-├── app.py
-├── rapport_financier.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-│
-└── rapports/
-    └── .gitkeep
-```
-
-## Installation locale
-
-Cloner le projet :
+## Démarrage rapide
 
 ```bash
-git clone https://github.com/ton-utilisateur/finance-report-app.git
+git clone https://github.com/VincentViveganantha/finance-report-app.git
 cd finance-report-app
-```
-
-Installer les dépendances :
-
-```bash
+python -m venv .venv
+# Windows : .venv\Scripts\activate    macOS / Linux : source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-Lancer l’application Streamlit :
-
-```bash
 streamlit run app.py
 ```
 
-## Dépendances principales
+Saisissez le ticker **`DEMO`** pour essayer l'application sans connexion (société fictive).
 
-- Python
-- Streamlit
-- yfinance
-- pandas
-- numpy
-- openpyxl
-- matplotlib
+## Utilisation au quotidien
 
-## Exemple d’utilisation
+### Application
 
-1. Lancer l’application avec Streamlit.
-2. Choisir un secteur ou saisir un ticker Yahoo Finance.
-3. Cliquer sur **Générer le rapport**.
-4. Télécharger le fichier Excel généré.
+1. Choisissez une société par secteur ou saisissez un ticker Yahoo Finance (`MC.PA`, `AAPL`, `SIE.DE`…).
+2. Cliquez sur **Analyser** : prix de marché, valeur DCF par action, marge de sécurité, WACC,
+   croissance retenue et score de fiabilité s'affichent immédiatement.
+3. Explorez les onglets *Valorisation* (football field, table de sensibilité), *Ratios*,
+   *FCFF*, *Contrôles* et *États financiers*.
+4. Ajustez les **Hypothèses DCF** dans la barre latérale : l'analyse est recalculée
+   instantanément (les données Yahoo Finance sont mises en cache une heure).
+5. **Téléchargez le rapport Excel** correspondant aux hypothèses affichées.
 
-Exemples de tickers :
+L'onglet **Comparaison** met côte à côte plusieurs sociétés (valorisation, rentabilité,
+endettement, liquidité) avec les mêmes hypothèses.
+
+### Réutiliser des hypothèses modifiées dans Excel
+
+Chaque rapport contient un onglet **Hypothèses**. Modifiez la colonne *Valeur* dans Excel,
+puis réimportez le fichier :
+
+- dans l'application : *Hypothèses DCF → Importer les hypothèses d'un rapport* ;
+- en ligne de commande : `--hypotheses chemin/vers/rapport.xlsx`.
+
+### Ligne de commande
+
+```bash
+python -m finance_report MC.PA AIR.PA AAPL            # rapports dans ./rapports
+python -m finance_report MC.PA --hypotheses rapports/Rapport_Financier_MC.PA_....xlsx
+python -m finance_report --help
+```
+
+Chaque ticker affiche une ligne de synthèse (prix cible, marge de sécurité, fiabilité) ;
+le code de retour vaut 1 si au moins un ticker a échoué.
+
+## Contenu du rapport Excel
+
+| Onglet | Contenu |
+| --- | --- |
+| Dashboard | Synthèse de la valorisation, conclusion automatique, ratios clés |
+| Compte de Résultat, Bilan, Cash Flow | États financiers annuels yfinance |
+| Valorisation DCF | Toutes les hypothèses retenues (taux, bêta, croissances, WACC) et le football field |
+| DCF Détaillé | Projection année par année **en formules**, à partir d'un bloc d'inputs modifiable |
+| Synthèse DCF | Passage de la valeur d'entreprise à la valeur par action |
+| Sensibilité DCF | Prix cible et marge de sécurité selon WACC × croissance perpétuelle |
+| Contrôle Données | Journal des données manquantes, approximations et points d'attention |
+| FCFF Historique | Reconstruction du FCFF exercice par exercice |
+| Ratios (5 onglets) | Rentabilité, patrimoine, structure financière, rotation, équilibre |
+| Hypothèses | Paramètres du modèle, modifiables et réimportables |
+
+## Méthodologie
+
+- **Ratios** : ROE et ROA sur moyennes bilancielles, rotations sur stocks et créances moyens,
+  délais en jours, libellés yfinance alternatifs gérés et tracés.
+- **FCFF** : `EBIT × (1 − t) + D&A − Capex − ΔBFR`. Flux normatif = médiane des FCFF positifs,
+  avec repli sur le Free Cash Flow publié.
+- **WACC** : CAPM (taux sans risque zone euro ou US 10 ans, bêta, prime de risque) et coût de
+  la dette après impôt, pondérés par la capitalisation et la dette financière.
+- **Croissance explicite** : moyenne pondérée du CAGR historique, du consensus long terme et de
+  la croissance fondamentale (ROE × rétention), plafonnée. Une composante indisponible est
+  exclue et les poids restants renormalisés.
+- **Valeur terminale** : Gordon-Shapiro, avec WACC toujours maintenu au-dessus de g∞.
+- **Devises** : si les états financiers ne sont pas dans la devise de cotation (ADR, cotation
+  en pence…), le prix cible est converti.
+- **Fiabilité** : score sur 100 tenant compte de l'historique, de la volatilité des flux,
+  de la méthode de FCF et de l'écart WACC − g∞.
+
+## Architecture
 
 ```text
-MC.PA    LVMH
-OR.PA    L'Oréal
-AIR.PA   Airbus
-AAPL     Apple
-MSFT     Microsoft
-NVDA     Nvidia
+finance-report-app/
+├── app.py                     # Interface Streamlit
+├── rapport_financier.py       # Ancien point d'entrée (compatibilité)
+├── finance_report/
+│   ├── donnees.py             # Accès Yahoo Finance (seul module réseau)
+│   ├── demo.py                # Société fictive DEMO (hors ligne, tests)
+│   ├── controles.py           # Journal de contrôle qualité
+│   ├── extraction.py          # Lecture robuste des postes yfinance
+│   ├── ratios.py              # Ratios financiers
+│   ├── hypotheses.py          # Hypothèses DCF : défauts, conversion, lecture Excel
+│   ├── dcf.py                 # FCFF, WACC, croissance, valorisation, sensibilité
+│   ├── graphiques.py          # Football field
+│   ├── excel/                 # Construction du classeur (formats, onglets en formules)
+│   ├── rapport.py             # Orchestration : analyser() puis exporter_excel()
+│   ├── affichage.py           # Formatage français pour l'interface
+│   └── __main__.py            # Ligne de commande
+└── tests/                     # pytest
 ```
+
+Utilisation depuis Python :
+
+```python
+from finance_report import generer_rapport
+
+rapport = generer_rapport("MC.PA", {"croissance_perpetuelle": 0.025})
+print(rapport.analyse.dcf.parametres.prix_cible, rapport.chemin)
+```
+
+Les erreurs sont explicites : `TickerInvalideError`, `DonneesIndisponiblesError`
+(toutes deux dérivées de `RapportFinancierError`).
+
+## Développement
+
+```bash
+pip install -r requirements-dev.txt
+pytest                 # tests (le test des formules Excel nécessite LibreOffice, sinon il est ignoré)
+ruff check . && ruff format --check .
+mypy
+```
+
+La CI GitHub Actions exécute lint, typage et tests sur Python 3.11, 3.12 et 3.13.
 
 ## Limites
 
-Les données utilisées proviennent de Yahoo Finance via `yfinance`. Elles peuvent être incomplètes, indisponibles ou présenter des différences de libellés selon les entreprises.
-
-Les résultats doivent être interprétés avec prudence, notamment pour :
-
-- les sociétés financières ;
-- les entreprises avec peu d’historique disponible ;
-- les sociétés déficitaires ;
-- les entreprises avec FCFF très volatil ;
-- les tickers dont les données financières sont incomplètes.
+Les données Yahoo Finance peuvent être incomplètes ou présenter des libellés différents selon
+les sociétés. Le DCF est peu adapté aux banques et assurances, aux sociétés déficitaires et
+aux entreprises dont le FCFF est très volatil : le score de fiabilité et l'onglet *Contrôle
+Données* le signalent.
 
 ## Avertissement
 
-Ce projet est développé à des fins pédagogiques et de portfolio.
-
-Les résultats générés ne constituent pas une recommandation d’investissement, un conseil financier ou une opinion d’achat ou de vente sur un titre financier.
-
-## Statut du projet
-
-Projet en développement.
-
-Axes d’amélioration possibles :
-
-- enrichissement de la liste de tickers par secteurs ;
-- amélioration de l’interface Streamlit ;
-- ajout d’options utilisateur pour certaines hypothèses DCF ;
-- déploiement sur Streamlit Cloud ;
-- ajout de tests unitaires ;
-- modularisation du code financier.
+Projet pédagogique et de portfolio. Les résultats ne constituent ni une recommandation
+d'investissement, ni un conseil financier.

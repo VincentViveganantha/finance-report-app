@@ -179,3 +179,11 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# Rapports générés et fichiers temporaires de l'application
+rapports/*
+!rapports/.gitkeep
+temp_plot_*.png
+.venv/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
