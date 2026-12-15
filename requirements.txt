@@ -1,6 +1,7 @@
-streamlit
-yfinance
-pandas
-numpy
-openpyxl
-matplotlib
+# Dépendances d'exécution (utilisées aussi par Streamlit Community Cloud)
+matplotlib>=3.8
+numpy>=1.26
+openpyxl>=3.1
+pandas>=2.1
+streamlit>=1.50
+yfinance>=0.2.54
